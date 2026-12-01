@@ -55,6 +55,7 @@ jobs:
           LIVE: ${{ inputs.live }}
           ICAL: ${{ secrets.ICAL || secrets.EDT_ICAL_URL }}
           ICAL_ALL: ${{ secrets.ICAL_ALL }}
+          ALL_SECRETS: ${{ toJSON(secrets) }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           ROLE_ID: ${{ vars.DISCORD_ROLE_ID || '1450177530836287682' }}
           GITHUB_TOKEN: ${{ github.token }}

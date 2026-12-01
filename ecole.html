@@ -129,9 +129,10 @@ function vClasses(){
     return`<a class="card cls ${c.mine?"mine":""}" href="${c.href}"><h3>${esc(c.name)}</h3>
       <div class="st">${c.ok===false?`<span class="err">⚠️ Lien en erreur (${esc(c.error||"")})</span><br>`:""}${c.ev.length} cours · ${today.length?`${today.length} aujourd'hui (${hm(today[0].start)}–${hm(today[today.length-1].end)})`:"rien aujourd'hui"}</div>${st}</a>`}).join("");
   const help=CLASSES.length<2?`<div class="card" style="margin-top:14px"><div class="label">Ajouter les autres classes</div>
-    <p class="muted" style="font-size:13px;line-height:1.6">Crée un secret GitHub nommé <code>ICAL_ALL</code> dans le repo (Settings → Secrets and variables → Actions), avec une ligne par classe :</p>
-    <pre>GBS1 groupe A | https://ical.aimaira.com/IcalService/Token/…
-GBS3 | https://ical.aimaira.com/IcalService/Token/…</pre>
+    <p class="muted" style="font-size:13px;line-height:1.6">Pour chaque classe, crée un secret GitHub dans le repo (Settings → Secrets and variables → Actions → New repository secret) :</p>
+    <pre>Name   : ICAL_GBS1_GROUPE_A
+Secret : https://ical.aimaira.com/IcalService/Token/…</pre>
+    <p class="muted" style="font-size:13px;line-height:1.6">Le nom doit commencer par <code>ICAL_</code> (lettres, chiffres et _ uniquement). Il s'affiche ici sans le préfixe : <i>GBS1 GROUPE A</i>.</p>
     <p class="muted" style="font-size:13px">Les classes apparaissent ici à la prochaine mise à jour (6h, 12h ou 18h). Elles n'envoient aucun message Discord.</p></div>`:"";
   return`<div class="grid">${cards}</div>${help}`;
 }

@@ -1,11 +1,23 @@
-// Récupère les EDT des autres classes (secret ICAL_ALL : une ligne "Nom | lien" par classe).
+// Récupère les EDT des autres classes.
 // Écrit classes/<slug>.ics et classes/classes.json. N'envoie AUCUN message Discord.
 import fs from "node:fs";
 
-const raw = process.env.ICAL_ALL || "";
-const list = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"))
-  .map(l => { const i = l.lastIndexOf("|"); return i < 0 ? null : { name: l.slice(0, i).trim(), url: l.slice(i + 1).trim() }; })
-  .filter(x => x && x.name && /^https?:\/\//.test(x.url));
+// Sources : un secret par classe nommé ICAL_<NOM> (ex : ICAL_GBS1_GROUPE_A), et/ou ICAL_ALL ("Nom | lien" par ligne).
+// Noms affichés personnalisables dans classes/noms.json : { "GBS1_GROUPE_A": "GBS1 groupe A" }
+const list = [];
+const noms = fs.existsSync("classes/noms.json") ? JSON.parse(fs.readFileSync("classes/noms.json", "utf8")) : {};
+let secrets = {};
+try { secrets = JSON.parse(process.env.ALL_SECRETS || "{}"); } catch {}
+for (const [k, v] of Object.entries(secrets).sort()) {
+  const m = k.match(/^ICAL_(.+)$/);
+  if (!m || m[1] === "ALL" || typeof v !== "string" || !/^https?:\/\//.test(v.trim())) continue;
+  list.push({ name: noms[m[1]] || m[1].replace(/_/g, " "), url: v.trim() });
+}
+(process.env.ICAL_ALL || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).forEach(l => {
+  const i = l.lastIndexOf("|"); if (i < 0) return;
+  const name = l.slice(0, i).trim(), url = l.slice(i + 1).trim();
+  if (name && /^https?:\/\//.test(url)) list.push({ name, url });
+});
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "classe";
 
 fs.mkdirSync("classes", { recursive: true });

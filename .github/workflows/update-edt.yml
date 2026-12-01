@@ -60,6 +60,7 @@ jobs:
         continue-on-error: true
         env:
           ICAL_ALL: ${{ secrets.ICAL_ALL }}
+          ALL_SECRETS: ${{ toJSON(secrets) }}
         run: node scripts/update-classes.mjs
 
       - name: Publier
