@@ -160,6 +160,7 @@ a.maps:hover{text-decoration:underline}
 #dcModal input:focus{border-color:var(--accent)}
 .dchint{font-size:12px;color:var(--muted);margin:8px 0 0}
 #dcWhat{display:inline-flex;flex-wrap:wrap}
+a.btn{color:var(--text)}
 .foot{margin-top:24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.1);pointer-events:none;display:none}
 .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s}
@@ -193,6 +194,7 @@ a.maps:hover{text-decoration:underline}
         <button data-v="list">Liste</button>
         <button data-v="stats">Stats</button>
       </div>
+      <a class="btn" id="schoolBtn" href="ecole.html" style="text-decoration:none">🏫 L'école</a>
       <button class="btn primary" id="dcBtn" title="Envoyer un récap sur Discord">📣 Discord</button>
       <button class="btn" id="importBtn" title="Mettre à jour avec un fichier .ics">⟳ Mettre à jour</button>
       <input type="file" id="file" accept=".ics,text/calendar,text/plain" hidden>
@@ -492,12 +494,15 @@ function parseICS(txt){
   return out;
 }
 
+const CLS=(new URLSearchParams(location.search).get("c")||"").replace(/[^a-z0-9-]/g,"");
+let LABEL="GBS 2ème année";
 let EV=[],source="snapshot";
-try{
+if(!CLS)try{
   const saved=localStorage.getItem("edt_ics");
   if(saved){EV=parseICS(saved);source=localStorage.getItem("edt_ics_date")||"import";}
 }catch(e){}
-if(!EV.length)EV=fromBuiltin();
+if(!EV.length&&!CLS)EV=fromBuiltin();
+if(CLS){source="chargement…";LABEL=CLS}
 EV.sort((a,b)=>a.start-b.start);
 
 /* ---------- Couleurs ---------- */
@@ -704,7 +709,7 @@ function render(){
   document.getElementById("filters").style.display=st?"none":"";
   document.getElementById("view").innerHTML=view==="week"?renderWeek():view==="list"?renderList():renderStats();
   document.getElementById("stats").textContent=`${EV.length} créneaux · ${Math.round(wh*10)/10} h cette semaine affichée`;
-  document.getElementById("sync").textContent=source==="snapshot"?`GBS 2ème année · données du ${SNAP}`:`GBS 2ème année · mis à jour le ${source}`;
+  document.getElementById("sync").textContent=source==="snapshot"?`${LABEL} · données du ${SNAP}`:`${LABEL} · mis à jour le ${source}`;
   renderHero();
   tick();
 }
@@ -806,7 +811,7 @@ function drawWeek(ctx,W,H,p){
   ctx.fillStyle=grad;rr(ctx,P,y,lg,lg,f(14));ctx.fill();
   ctx.fillStyle="#0d0f14";ctx.font=`800 ${f(20)}px Inter, system-ui, sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("GBS",P+lg/2,y+lg/2+1);
   ctx.textAlign="left";ctx.textBaseline="alphabetic";
-  ctx.fillStyle="#8a90a6";ctx.font=`600 ${f(18)}px Inter, system-ui, sans-serif`;ctx.fillText("MON EMPLOI DU TEMPS · GBS 2",P+lg+f(16),y+f(22));
+  ctx.fillStyle="#8a90a6";ctx.font=`600 ${f(18)}px Inter, system-ui, sans-serif`;ctx.fillText(CLS?("EMPLOI DU TEMPS · "+LABEL).toUpperCase():"MON EMPLOI DU TEMPS · GBS 2",P+lg+f(16),y+f(22));
   ctx.fillStyle="#e8eaf2";ctx.font=`800 ${f(story?33:30)}px Inter, system-ui, sans-serif`;
   ctx.fillText(title,P+lg+f(16),y+f(story?60:52));
   y+=lg+f(story?34:24);
@@ -948,6 +953,9 @@ document.getElementById("dcGo").onclick=async()=>{
   }catch(e){toast("Impossible de joindre GitHub")}
   btn.disabled=false;btn.textContent="Envoyer"};
 
+if(CLS){["dcBtn","importBtn"].forEach(id=>document.getElementById(id).style.display="none");
+  const b=document.getElementById("schoolBtn");b.insertAdjacentHTML("beforebegin",'<a class="btn" href="./" style="text-decoration:none">← Mon EDT</a>');}
+
 render();
 let lastT=Date.now();
 setInterval(()=>{const t=Date.now();
@@ -956,10 +964,20 @@ setInterval(()=>{const t=Date.now();
   lastT=t},30000);
 (async()=>{
   try{
+    let iso="";
+    if(CLS){
+      const j=await fetch("classes/classes.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).catch(()=>null);
+      const c=j&&j.classes.find(x=>x.slug===CLS);
+      if(!c){source="classe introuvable";render();return}
+      LABEL=c.name;document.title="EDT – "+c.name;document.querySelector("h1").textContent="EDT · "+c.name;iso=c.updated||"";
+      const r=await fetch(`classes/${CLS}.ics?v=`+Date.now(),{cache:"no-store"});if(!r.ok){source="indisponible";render();return}
+      EV=parseICS(await r.text()).sort((a,b)=>a.start-b.start);
+    }else{
     const [r,u]=await Promise.all([fetch("edt.ics?v="+Date.now(),{cache:"no-store"}),fetch("updated.txt?v="+Date.now(),{cache:"no-store"}).catch(()=>null)]);
     if(!r.ok)return;const txt=await r.text();const ev=parseICS(txt);if(!ev.length)return;
     EV=ev.sort((a,b)=>a.start-b.start);
-    const iso=u&&u.ok?(await u.text()).trim():"";
+    iso=u&&u.ok?(await u.text()).trim():"";
+    }
     const d=iso?new Date(iso):null;
     source=d&&!isNaN(d)?d.toLocaleDateString("fr-FR")+" à "+hm(d)+" (auto · 6h, 12h, 18h)":"auto";
     render();

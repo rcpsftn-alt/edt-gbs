@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDT de l'école – GBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--panel:#151821;--panel2:#1c2030;--line:#262b3b;--text:#e8eaf2;--muted:#8a90a6;--accent:#7c5cff;--accent2:#00d4a6;--danger:#ff5c7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:18px}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#3a4157;background:var(--panel2)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{background:none;border:0;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.muted{color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+/* classes */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cls{display:block;text-decoration:none;transition:.15s}
+.cls:hover{border-color:#3a4157;transform:translateY(-1px)}
+.cls h3{margin:0 0 6px;font-size:16px}
+.cls .st{font-size:12px;color:var(--muted);line-height:1.5}
+.cls .now{margin-top:10px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.cls .now b{display:block}
+.mine{border-color:rgba(124,92,255,.5)}
+.err{color:var(--danger)}
+/* compare */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.chip.on{color:var(--text);border-color:var(--accent);background:rgba(124,92,255,.12)}
+.tl{display:grid;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.th{padding:10px 8px;text-align:center;font-size:13px;font-weight:700;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.th:first-child{border-left:0}
+.hours{position:relative;border-right:1px solid var(--line)}
+.hours span{position:absolute;right:6px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;transform:translateY(-50%)}
+.col{position:relative;border-left:1px solid var(--line)}
+.col:first-of-type{border-left:0}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.5}
+.ev{position:absolute;left:4px;right:4px;border-radius:9px;padding:5px 7px;overflow:hidden;font-size:11px;line-height:1.25;border-left:3px solid;color:#fff}
+.ev b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ev span{opacity:.8;font-family:'JetBrains Mono',monospace;font-size:10px}
+.common{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(0,212,166,.08) 0 6px,transparent 6px 12px);border-top:1px dashed rgba(0,212,166,.5);border-bottom:1px dashed rgba(0,212,166,.5)}
+.nowline{position:absolute;left:0;right:0;height:2px;background:var(--danger);z-index:3}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.freelist{margin-top:12px;font-size:13px}
+.freelist b{color:var(--accent2)}
+/* rooms */
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.room{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:var(--panel)}
+.room h4{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.room .s{font-size:12px;color:var(--muted);line-height:1.45}
+.room.free{border-color:rgba(0,212,166,.45)}
+.room.free h4 small{color:var(--accent2)}
+.room.busy h4 small{color:var(--danger)}
+.campush{margin:18px 0 8px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.campush i{width:12px;height:12px;border-radius:3px;display:inline-block}
+input[type=date],input[type=time],select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;color-scheme:dark}
+code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:12px}
+pre{background:var(--panel2);padding:10px 12px;border-radius:10px;font-size:12px;overflow:auto}
+@media (max-width:700px){.ev span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">🏫</div><div><h1>EDT de l'école</h1><small id="sync">Chargement…</small></div></div>
+    <div class="bar" style="margin:0">
+      <a class="btn" href="./">← Mon EDT</a>
+      <div class="seg" id="tabs"><button data-t="classes" class="on">Classes</button><button data-t="compare">Comparer</button><button data-t="rooms">Salles libres</button></div>
+    </div>
+  </header>
+  <div id="view"></div>
+</div>
+<script>
+/* ---------- Données ---------- */
+const CAMPUS={A:{name:"Campus des quais",color:"#3d8bff"},B:{name:"Campus Lucien Faure",color:"#ff8c1a"},X:{name:"Salle non précisée",color:"#6b7280"}};
+const campusOfRoom=l=>/(^|\W)(H\d|Amphi)/i.test(l||"")?"A":/(^|\D)1\d\d(\D|$)/.test(l||"")?"B":"X";
+const pad=n=>String(n).padStart(2,"0"),hm=d=>pad(d.getHours())+"h"+pad(d.getMinutes());
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const mk=(d,t)=>new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+(t||"0000").slice(0,2),+(t||"0000").slice(2,4));
+const unesc=s=>(s||"").replace(/\\n/g,"\n").replace(/\\,/g,",").replace(/\\;/g,";").trim();
+function parseICS(txt){txt=txt.replace(/\r?\n[ \t]/g,"");const out=[];
+  for(const b of txt.split("BEGIN:VEVENT").slice(1)){const g=k=>{const m=b.match(new RegExp("^"+k+"[^:\\r\\n]*:(.*)$","m"));return m?m[1].trim():""};
+    const p=s=>{const m=s.match(/(\d{8})T?(\d{4})?/);return m?mk(m[1],m[2]):null};const s=p(g("DTSTART"));if(!s)continue;
+    const parts=unesc(g("SUMMARY")).split("|").map(x=>x.trim());
+    const rooms=[...new Set(unesc(g("LOCATION")).split(",").map(x=>x.trim()).filter(Boolean))];
+    out.push({start:s,end:p(g("DTEND"))||s,title:parts[0].replace(/\s*(1ère|2ème|3ème) année\s*$/,""),prof:(parts[2]||"").split(",")[0].trim(),rooms,loc:rooms.join(" / ")})}
+  return out.sort((a,b)=>a.start-b.start)}
+const campusOf=e=>campusOfRoom(e.loc);
+
+let CLASSES=[];  // {name, slug, href, ev, updated, ok, error, mine}
+async function load(){
+  const j=await fetch("classes/classes.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).catch(()=>({classes:[]}));
+  const mine=fetch("edt.ics?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"");
+  const others=(j.classes||[]).map(c=>c.ok===false&&!c.events?Promise.resolve(""):fetch(`classes/${c.slug}.ics?v=`+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>""));
+  const [m,...o]=await Promise.all([mine,...others]);
+  CLASSES=[{name:"Ma classe (GBS2)",slug:"",href:"./",ev:parseICS(m),mine:true,ok:true},
+    ...(j.classes||[]).map((c,i)=>({...c,href:"./?c="+c.slug,ev:parseICS(o[i])}))];
+  document.getElementById("sync").textContent=`${CLASSES.length} classe${CLASSES.length>1?"s":""}`+(j.updated?` · mis à jour le ${new Date(j.updated).toLocaleDateString("fr-FR")} à ${hm(new Date(j.updated))}`:"");
+  if(!sel.length)sel=CLASSES.filter(c=>c.ev.length).slice(0,3).map(c=>c.name);
+  render();
+}
+
+/* ---------- Vue : classes ---------- */
+function vClasses(){
+  const now=new Date();
+  const cards=CLASSES.map(c=>{
+    const cur=c.ev.find(e=>e.start<=now&&e.end>now),nx=c.ev.find(e=>e.start>now);
+    const today=c.ev.filter(e=>sameDay(e.start,now));
+    const st=cur?`<div class="now"><span class="muted">En cours · jusqu'à ${hm(cur.end)}</span><b>${esc(cur.title)}</b><span class="muted">📍 ${esc(cur.loc||"?")}</span></div>`
+      :nx?`<div class="now"><span class="muted">Prochain · ${sameDay(nx.start,now)?"aujourd'hui":nx.start.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})} ${hm(nx.start)}</span><b>${esc(nx.title)}</b><span class="muted">📍 ${esc(nx.loc||"?")}</span></div>`:"";
+    return`<a class="card cls ${c.mine?"mine":""}" href="${c.href}"><h3>${esc(c.name)}</h3>
+      <div class="st">${c.ok===false?`<span class="err">⚠️ Lien en erreur (${esc(c.error||"")})</span><br>`:""}${c.ev.length} cours · ${today.length?`${today.length} aujourd'hui (${hm(today[0].start)}–${hm(today[today.length-1].end)})`:"rien aujourd'hui"}</div>${st}</a>`}).join("");
+  const help=CLASSES.length<2?`<div class="card" style="margin-top:14px"><div class="label">Ajouter les autres classes</div>
+    <p class="muted" style="font-size:13px;line-height:1.6">Crée un secret GitHub nommé <code>ICAL_ALL</code> dans le repo (Settings → Secrets and variables → Actions), avec une ligne par classe :</p>
+    <pre>GBS1 groupe A | https://ical.aimaira.com/IcalService/Token/…
+GBS3 | https://ical.aimaira.com/IcalService/Token/…</pre>
+    <p class="muted" style="font-size:13px">Les classes apparaissent ici à la prochaine mise à jour (6h, 12h ou 18h). Elles n'envoient aucun message Discord.</p></div>`:"";
+  return`<div class="grid">${cards}</div>${help}`;
+}
+
+/* ---------- Vue : comparer ---------- */
+let sel=[],day=new Date();day.setHours(0,0,0,0);
+if([0,6].includes(day.getDay()))day.setDate(day.getDate()+(day.getDay()===6?2:1));
+function vCompare(){
+  const cs=CLASSES.filter(c=>sel.includes(c.name));
+  const chips=CLASSES.map(c=>`<button class="chip ${sel.includes(c.name)?"on":""}" data-sel="${esc(c.name)}">${esc(c.name)}</button>`).join("");
+  const dayEv=cs.map(c=>c.ev.filter(e=>sameDay(e.start,day)));
+  let h0=8,h1=19;dayEv.flat().forEach(e=>{h0=Math.min(h0,e.start.getHours());h1=Math.max(h1,e.end.getHours()+(e.end.getMinutes()?1:0))});
+  const hp=52,H=(h1-h0)*hp,y=d=>((d.getHours()+d.getMinutes()/60)-h0)*hp;
+  // créneaux libres communs (8h → 19h, ≥ 30 min)
+  const busy=dayEv.flat().map(e=>[+e.start,+e.end]).sort((a,b)=>a[0]-b[0]);
+  const from=+new Date(day).setHours(8,0,0,0),to=+new Date(day).setHours(19,0,0,0);
+  const common=[];let t=from;for(const [a,b] of busy){if(a>t&&a-t>=18e5)common.push([t,Math.min(a,to)]);t=Math.max(t,b)}if(to-t>=18e5)common.push([t,to]);
+  const commonV=common.filter(([a,b])=>b-a>=18e5);
+  let g=`<div class="tl" style="grid-template-columns:44px repeat(${Math.max(cs.length,1)},1fr)"><div class="th"></div>${cs.map(c=>`<div class="th">${esc(c.name)}</div>`).join("")}`;
+  g+=`<div class="hours" style="height:${H}px">${Array.from({length:h1-h0-1},(_,i)=>`<span style="top:${(i+1)*hp}px">${h0+i+1}h</span>`).join("")}</div>`;
+  const now=new Date();
+  cs.forEach((c,ci)=>{g+=`<div class="col" style="height:${H}px">`;
+    for(let h=1;h<h1-h0;h++)g+=`<div class="hl" style="top:${h*hp}px"></div>`;
+    if(cs.length>1)commonV.forEach(([a,b])=>g+=`<div class="common" style="top:${y(new Date(a))}px;height:${(b-a)/36e5*hp}px"></div>`);
+    dayEv[ci].forEach(e=>{const col=CAMPUS[campusOf(e)].color;g+=`<div class="ev" style="top:${y(e.start)+1}px;height:${Math.max(22,(e.end-e.start)/36e5*hp-3)}px;background:${hexA(col,.26)};border-color:${col}" title="${esc(e.title)} · ${hm(e.start)}–${hm(e.end)} · ${esc(e.loc)}"><b>${esc(e.title)}</b><span>${hm(e.start)}–${hm(e.end)}${e.loc?" · "+esc(e.loc):""}</span></div>`});
+    if(sameDay(now,day)&&now.getHours()>=h0&&now.getHours()<h1)g+=`<div class="nowline" style="top:${y(now)}px"></div>`;
+    g+=`</div>`});
+  g+=`</div>`;
+  const dstr=day.toISOString?`${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`:"";
+  const free=cs.length>1?`<div class="freelist">🟩 <b>Créneaux libres en commun</b> (8h–19h) : ${commonV.length?commonV.map(([a,b])=>`${hm(new Date(a))}–${hm(new Date(b))}`).join(" · "):"aucun"}</div>`:"";
+  return`<div class="bar"><div class="chips">${chips}</div></div>
+    <div class="bar"><button class="btn" data-day="-1">←</button><input type="date" id="dayIn" value="${dstr}"><button class="btn" data-day="1">→</button>
+    <b style="text-transform:capitalize">${day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b></div>
+    ${cs.length?g:`<div class="card muted">Choisis au moins une classe.</div>`}
+    <div class="legend"><span><i style="background:${CAMPUS.A.color}"></i>${CAMPUS.A.name}</span><span><i style="background:${CAMPUS.B.color}"></i>${CAMPUS.B.name}</span>${cs.length>1?'<span><i style="background:rgba(0,212,166,.35)"></i>Libre pour toutes les classes choisies</span>':""}</div>${free}`;
+}
+
+/* ---------- Vue : salles libres ---------- */
+let rAt=null;
+function vRooms(){
+  const at=rAt||new Date();
+  const all=CLASSES.flatMap(c=>c.ev.map(e=>({...e,cls:c.name})));
+  const rooms=[...new Set(all.flatMap(e=>e.rooms))].filter(r=>campusOfRoom(r)!=="X").sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+  const endDay=new Date(at);endDay.setHours(23,59,0,0);
+  const info=rooms.map(r=>{
+    const uses=all.filter(e=>e.rooms.includes(r)&&sameDay(e.start,at));
+    const cur=uses.filter(e=>e.start<=at&&e.end>at);
+    const nx=uses.filter(e=>e.start>at).sort((a,b)=>a.start-b.start)[0];
+    return{r,camp:campusOfRoom(r),cur,nx}});
+  const dstr=`${at.getFullYear()}-${pad(at.getMonth()+1)}-${pad(at.getDate())}`,tstr=`${pad(at.getHours())}:${pad(at.getMinutes())}`;
+  let html=`<div class="bar"><input type="date" id="rDate" value="${dstr}"><input type="time" id="rTime" value="${tstr}" step="900"><button class="btn" id="rNow">Maintenant</button>
+    <span class="muted" style="font-size:12px">Basé sur les EDT des ${CLASSES.length} classe(s) connue(s) : une salle « libre » peut être utilisée par une classe absente de la liste.</span></div>`;
+  for(const k of ["A","B"]){
+    const list=info.filter(i=>i.camp===k);if(!list.length)continue;
+    const nFree=list.filter(i=>!i.cur.length).length;
+    html+=`<div class="campush"><i style="background:${CAMPUS[k].color}"></i>${CAMPUS[k].name} <span class="muted" style="font-weight:500;font-size:12px">· ${nFree}/${list.length} libres</span></div><div class="rooms">`;
+    html+=list.sort((a,b)=>(a.cur.length-b.cur.length)).map(i=>i.cur.length
+      ?`<div class="room busy"><h4>${esc(i.r)}<small>Occupée</small></h4><div class="s">${i.cur.map(e=>`${esc(e.cls)} · ${esc(e.title)}<br>jusqu'à <b>${hm(e.end)}</b>`).join("<br>")}</div></div>`
+      :`<div class="room free"><h4>${esc(i.r)}<small>Libre</small></h4><div class="s">${i.nx?`jusqu'à <b>${hm(i.nx.start)}</b> (${esc(i.nx.cls)})`:"le reste de la journée"}</div></div>`).join("");
+    html+=`</div>`}
+  if(!rooms.length)html+=`<div class="card muted">Aucune salle connue pour l'instant.</div>`;
+  return html;
+}
+
+/* ---------- Rendu ---------- */
+let tab=(location.hash||"").slice(1)||"classes";
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  document.getElementById("view").innerHTML=tab==="compare"?vCompare():tab==="rooms"?vRooms():vClasses();
+}
+document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;history.replaceState(null,"","#"+tab);render()};
+document.getElementById("view").addEventListener("click",e=>{
+  const s=e.target.closest("[data-sel]");if(s){const n=s.dataset.sel;sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n].slice(-4);render();return}
+  const d=e.target.closest("[data-day]");if(d){day.setDate(day.getDate()+ +d.dataset.day);render();return}
+  if(e.target.id==="rNow"){rAt=null;render()}});
+document.getElementById("view").addEventListener("change",e=>{
+  if(e.target.id==="dayIn"&&e.target.value){const [y,m,d]=e.target.value.split("-");day=new Date(+y,m-1,+d);render()}
+  if(e.target.id==="rDate"||e.target.id==="rTime"){const dv=document.getElementById("rDate").value,tv=document.getElementById("rTime").value||"12:00";if(dv){const [y,m,d]=dv.split("-"),[H,M]=tv.split(":");rAt=new Date(+y,m-1,+d,+H,+M);render()}}});
+setInterval(()=>{if(tab!=="compare"&&!rAt)render()},60000);
+render();load();
+</script>
+</body>
+</html>

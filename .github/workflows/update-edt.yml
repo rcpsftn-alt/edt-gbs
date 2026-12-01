@@ -55,12 +55,19 @@ jobs:
           ROLE_ID: ${{ vars.DISCORD_ROLE_ID || '1450177530836287682' }}
         run: node scripts/changes.mjs old.ics edt.ics
 
+      - name: EDT des autres classes (sans Discord)
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        env:
+          ICAL_ALL: ${{ secrets.ICAL_ALL }}
+        run: node scripts/update-classes.mjs
+
       - name: Publier
         if: steps.gate.outputs.run == 'true'
         run: |
           rm -f old.ics
           git config user.name "edt-bot"
           git config user.email "edt-bot@users.noreply.github.com"
-          git add edt.ics updated.txt
+          git add edt.ics updated.txt classes
           git commit -m "EDT mis à jour $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')" || echo "Aucun changement"
           git push

@@ -54,8 +54,9 @@ async function updateEdt() {
   if (had && !DRY) { try { sh("node scripts/changes.mjs old.ics edt.ics"); } catch (e) { console.log("Alerte changement : erreur", e.message); } }
   fs.rmSync("old.ics", { force: true });
   if (DRY) return;
+  if (process.env.ICAL_ALL) { try { sh("node scripts/update-classes.mjs"); } catch (e) { console.log("Classes : erreur", e.message); } }
   sh(`git config user.name "edt-bot" && git config user.email "edt-bot@users.noreply.github.com"`);
-  sh(`git add edt.ics updated.txt && (git commit -qm "EDT mis à jour $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')" || true)`);
+  sh(`git add edt.ics updated.txt classes && (git commit -qm "EDT mis à jour $(TZ=Europe/Paris date '+%d/%m/%Y %H:%M')" || true)`);
   sh(`git pull -q --rebase -X ours origin main || true`);
   sh(`git push -q origin HEAD:main || true`);
 }
