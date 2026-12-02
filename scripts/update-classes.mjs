@@ -2,16 +2,15 @@
 // Écrit classes/<slug>.ics et classes/classes.json. N'envoie AUCUN message Discord.
 import fs from "node:fs";
 
-// Sources : un secret par classe nommé ICAL_<NOM> (ex : ICAL_GBS1_GROUPE_A), et/ou ICAL_ALL ("Nom | lien" par ligne).
-// Noms affichés personnalisables dans classes/noms.json : { "GBS1_GROUPE_A": "GBS1 groupe A" }
+// Sources : secrets ICAL_1 … ICAL_20 (valeur « Nom | lien » ou juste le lien), et/ou ICAL_ALL (une ligne « Nom | lien » par classe).
+// Noms affichés personnalisables dans classes/noms.json : { "ICAL_1": "GBS1 groupe A" }
 const list = [];
 const noms = fs.existsSync("classes/noms.json") ? JSON.parse(fs.readFileSync("classes/noms.json", "utf8")) : {};
-let secrets = {};
-try { secrets = JSON.parse(process.env.ALL_SECRETS || "{}"); } catch {}
-for (const [k, v] of Object.entries(secrets).sort()) {
-  const m = k.match(/^ICAL_(.+)$/);
-  if (!m || m[1] === "ALL" || typeof v !== "string" || !/^https?:\/\//.test(v.trim())) continue;
-  list.push({ name: noms[m[1]] || m[1].replace(/_/g, " "), url: v.trim() });
+for (let i = 1; i <= 20; i++) {
+  const v = (process.env["ICAL_" + i] || "").trim(); if (!v) continue;
+  const p = v.lastIndexOf("|");
+  const url = (p < 0 ? v : v.slice(p + 1)).trim(), name = p < 0 ? "" : v.slice(0, p).trim();
+  if (/^https?:\/\//.test(url)) list.push({ name: noms["ICAL_" + i] || name || `Classe ${i}`, url });
 }
 (process.env.ICAL_ALL || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")).forEach(l => {
   const i = l.lastIndexOf("|"); if (i < 0) return;

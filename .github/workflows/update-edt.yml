@@ -60,7 +60,26 @@ jobs:
         continue-on-error: true
         env:
           ICAL_ALL: ${{ secrets.ICAL_ALL }}
-          ALL_SECRETS: ${{ toJSON(secrets) }}
+          ICAL_1: ${{ secrets.ICAL_1 }}
+          ICAL_2: ${{ secrets.ICAL_2 }}
+          ICAL_3: ${{ secrets.ICAL_3 }}
+          ICAL_4: ${{ secrets.ICAL_4 }}
+          ICAL_5: ${{ secrets.ICAL_5 }}
+          ICAL_6: ${{ secrets.ICAL_6 }}
+          ICAL_7: ${{ secrets.ICAL_7 }}
+          ICAL_8: ${{ secrets.ICAL_8 }}
+          ICAL_9: ${{ secrets.ICAL_9 }}
+          ICAL_10: ${{ secrets.ICAL_10 }}
+          ICAL_11: ${{ secrets.ICAL_11 }}
+          ICAL_12: ${{ secrets.ICAL_12 }}
+          ICAL_13: ${{ secrets.ICAL_13 }}
+          ICAL_14: ${{ secrets.ICAL_14 }}
+          ICAL_15: ${{ secrets.ICAL_15 }}
+          ICAL_16: ${{ secrets.ICAL_16 }}
+          ICAL_17: ${{ secrets.ICAL_17 }}
+          ICAL_18: ${{ secrets.ICAL_18 }}
+          ICAL_19: ${{ secrets.ICAL_19 }}
+          ICAL_20: ${{ secrets.ICAL_20 }}
         run: node scripts/update-classes.mjs
 
       - name: Publier
