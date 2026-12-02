@@ -1,4 +1,12 @@
 {
- "updated": "2026-12-02T15:57:20.269Z",
- "classes": []
+ "updated": "2026-12-02T16:00:02.637Z",
+ "classes": [
+  {
+   "name": "Classe 2",
+   "slug": "classe-2",
+   "events": 181,
+   "updated": "2026-12-02T16:00:02.236Z",
+   "ok": true
+  }
+ ]
 }
