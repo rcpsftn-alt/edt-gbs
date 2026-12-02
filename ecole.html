@@ -72,6 +72,7 @@ h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
 input[type=date],input[type=time],select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;color-scheme:dark}
 code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:12px}
 pre{background:var(--panel2);padding:10px 12px;border-radius:10px;font-size:12px;overflow:auto}
+.ev.ov{padding:4px 5px}
 @media (max-width:700px){.ev span{display:none}}
 </style>
 </head>
@@ -81,7 +82,7 @@ pre{background:var(--panel2);padding:10px 12px;border-radius:10px;font-size:12px
     <div class="brand"><div class="logo">🏫</div><div><h1>EDT de l'école</h1><small id="sync">Chargement…</small></div></div>
     <div class="bar" style="margin:0">
       <a class="btn" href="./">← Mon EDT</a>
-      <div class="seg" id="tabs"><button data-t="classes" class="on">Classes</button><button data-t="compare">Comparer</button><button data-t="rooms">Salles libres</button></div>
+      <div class="seg" id="tabs"><button data-t="classes" class="on">Classes</button><button data-t="overlay">Superposé</button><button data-t="compare">Comparer</button><button data-t="rooms">Salles libres</button></div>
     </div>
   </header>
   <div id="view"></div>
@@ -115,6 +116,7 @@ async function load(){
     ...(j.classes||[]).map((c,i)=>({...c,href:"./?c="+c.slug,ev:parseICS(o[i])}))];
   document.getElementById("sync").textContent=`${CLASSES.length} classe${CLASSES.length>1?"s":""}`+(j.updated?` · mis à jour le ${new Date(j.updated).toLocaleDateString("fr-FR")} à ${hm(new Date(j.updated))}`:"");
   if(!sel.length)sel=CLASSES.filter(c=>c.ev.length).slice(0,3).map(c=>c.name);
+  ovSel=null;
   render();
 }
 
@@ -170,6 +172,42 @@ function vCompare(){
     <div class="legend"><span><i style="background:${CAMPUS.A.color}"></i>${CAMPUS.A.name}</span><span><i style="background:${CAMPUS.B.color}"></i>${CAMPUS.B.name}</span>${cs.length>1?'<span><i style="background:rgba(0,212,166,.35)"></i>Libre pour toutes les classes choisies</span>':""}</div>${free}`;
 }
 
+/* ---------- Vue : superposé (semaine) ---------- */
+const CLSCOL=["#7c5cff","#00d4a6","#ff5c9d","#ffd23f","#4da3ff","#ff8a3d"];
+const colOf=name=>CLSCOL[Math.max(0,CLASSES.findIndex(c=>c.name===name))%CLSCOL.length];
+let wk=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));if([0,6].includes(new Date().getDay()))d.setDate(d.getDate()+7);return d})();
+let ovSel=null;
+function vOverlay(){
+  if(!ovSel)ovSel=CLASSES.filter(c=>c.ev.length).map(c=>c.name);
+  const cs=CLASSES.filter(c=>ovSel.includes(c.name));
+  const days=[...Array(5)].map((_,i)=>{const d=new Date(wk);d.setDate(d.getDate()+i);return d});
+  const end=new Date(wk);end.setDate(end.getDate()+7);
+  const evs=cs.flatMap((c,ci)=>c.ev.filter(e=>e.start>=wk&&e.start<end).map(e=>({...e,cls:c.name,ci})));
+  let h0=8,h1=19;evs.forEach(e=>{h0=Math.min(h0,e.start.getHours());h1=Math.max(h1,e.end.getHours()+(e.end.getMinutes()?1:0))});
+  const hp=52,H=(h1-h0)*hp,y=d=>((d.getHours()+d.getMinutes()/60)-h0)*hp,now=new Date();
+  const chips=CLASSES.map(c=>`<button class="chip ${ovSel.includes(c.name)?"on":""}" data-ov="${esc(c.name)}" style="${ovSel.includes(c.name)?`border-color:${colOf(c.name)};background:${hexA(colOf(c.name),.15)}`:""}"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:${colOf(c.name)}"></i>${esc(c.name)}</button>`).join("");
+  let g=`<div class="tl" style="grid-template-columns:44px repeat(5,1fr)"><div class="th"></div>${days.map(d=>`<div class="th" style="${sameDay(d,now)?"color:var(--accent)":""}">${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</div>`).join("")}`;
+  g+=`<div class="hours" style="height:${H}px">${Array.from({length:h1-h0-1},(_,i)=>`<span style="top:${(i+1)*hp}px">${h0+i+1}h</span>`).join("")}</div>`;
+  const n=Math.max(cs.length,1);
+  days.forEach(d=>{g+=`<div class="col" style="height:${H}px">`;
+    for(let k=1;k<h1-h0;k++)g+=`<div class="hl" style="top:${k*hp}px"></div>`;
+    // créneaux libres en commun
+    if(cs.length>1){const busy=evs.filter(e=>sameDay(e.start,d)).map(e=>[+e.start,+e.end]).sort((a,b)=>a[0]-b[0]);
+      const from=+new Date(d).setHours(8,0,0,0),to=+new Date(d).setHours(19,0,0,0);let t=from;const fr=[];
+      for(const [a,b] of busy){if(a-t>=18e5)fr.push([t,Math.min(a,to)]);t=Math.max(t,b)}if(to-t>=18e5)fr.push([t,to]);
+      fr.forEach(([a,b])=>g+=`<div class="common" style="top:${y(new Date(a))}px;height:${(b-a)/36e5*hp}px"></div>`)}
+    evs.filter(e=>sameDay(e.start,d)).forEach(e=>{const c=colOf(e.cls);const w=100/n;
+      g+=`<div class="ev ov" style="top:${y(e.start)+1}px;height:${Math.max(22,(e.end-e.start)/36e5*hp-3)}px;left:calc(${e.ci*w}% + 2px);right:auto;width:calc(${w}% - 4px);background:${hexA(c,.22)};border-color:${c}" title="${esc(e.cls)} · ${esc(e.title)} · ${hm(e.start)}–${hm(e.end)} · ${esc(e.loc)}"><b>${esc(e.title)}</b><span>${hm(e.start)}–${hm(e.end)}${e.loc?" · "+esc(e.loc):""}</span></div>`});
+    if(sameDay(now,d)&&now.getHours()>=h0&&now.getHours()<h1)g+=`<div class="nowline" style="top:${y(now)}px"></div>`;
+    g+=`</div>`});
+  g+=`</div>`;
+  const fri=new Date(wk);fri.setDate(fri.getDate()+4);
+  return`<div class="bar"><div class="chips">${chips}</div></div>
+    <div class="bar"><button class="btn" data-wk="-7">←</button><button class="btn" data-wk="0">Cette semaine</button><button class="btn" data-wk="7">→</button>
+    <b>${wk.getDate()} – ${fri.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</b></div>${g}
+    <div class="legend">${cs.map(c=>`<span><i style="background:${colOf(c.name)}"></i>${esc(c.name)}</span>`).join("")}${cs.length>1?'<span><i style="background:rgba(0,212,166,.35)"></i>Libre pour toutes les classes choisies (8h–19h)</span>':""}</div>`;
+}
+
 /* ---------- Vue : salles libres ---------- */
 let rAt=null;
 function vRooms(){
@@ -201,11 +239,13 @@ function vRooms(){
 let tab=(location.hash||"").slice(1)||"classes";
 function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
-  document.getElementById("view").innerHTML=tab==="compare"?vCompare():tab==="rooms"?vRooms():vClasses();
+  document.getElementById("view").innerHTML=tab==="overlay"?vOverlay():tab==="compare"?vCompare():tab==="rooms"?vRooms():vClasses();
 }
 document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;history.replaceState(null,"","#"+tab);render()};
 document.getElementById("view").addEventListener("click",e=>{
   const s=e.target.closest("[data-sel]");if(s){const n=s.dataset.sel;sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n].slice(-4);render();return}
+  const o=e.target.closest("[data-ov]");if(o){const n=o.dataset.ov;ovSel=ovSel.includes(n)?ovSel.filter(x=>x!==n):[...ovSel,n];render();return}
+  const w=e.target.closest("[data-wk]");if(w){const v=+w.dataset.wk;if(v)wk.setDate(wk.getDate()+v);else{wk=new Date();wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+6)%7))}render();return}
   const d=e.target.closest("[data-day]");if(d){day.setDate(day.getDate()+ +d.dataset.day);render();return}
   if(e.target.id==="rNow"){rAt=null;render()}});
 document.getElementById("view").addEventListener("change",e=>{
