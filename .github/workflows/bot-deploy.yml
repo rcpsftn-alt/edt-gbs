@@ -63,7 +63,9 @@ jobs:
       - name: Déployer le Worker
         if: steps.check.outputs.ok == 'true'
         run: |
-          npx -y wrangler@4 deploy --var DISCORD_APP_ID:$DISCORD_APP_ID --var OWNER_ID:${OWNER_ID:-none} | tee deploy.log
+          set -o pipefail
+          printf '\n[vars]\nDISCORD_APP_ID = "%s"\nOWNER_ID = "%s"\n' "$DISCORD_APP_ID" "${OWNER_ID:-none}" >> wrangler.toml
+          npx -y wrangler@4 deploy 2>&1 | tee deploy.log
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
           {
             echo "## ✅ Bot déployé"
