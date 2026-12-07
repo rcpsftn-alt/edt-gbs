@@ -45,6 +45,16 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Vérifier le jeton Cloudflare
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          API=https://api.cloudflare.com/client/v4
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          echo "Jeton : $(curl -s -H "$AUTH" $API/user/tokens/verify | jq -c '{success, status: .result.status, errors}')"
+          echo "Workers : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts | jq -c '{success, errors}')"
+          echo "Sous-domaine : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | jq -c '{success, errors}')"
+          echo "D1 : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database | jq -c '{success, errors}')"
+
       - name: Tests
         if: steps.check.outputs.ok == 'true'
         run: node --no-warnings test/run.mjs
