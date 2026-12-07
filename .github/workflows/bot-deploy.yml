@@ -1,0 +1,125 @@
+name: Bot Discord (Cloudflare)
+
+# Déploie le bot sur Cloudflare Workers à chaque modification de bot/ (ou à la main).
+# Secrets à créer une fois (Settings → Secrets and variables → Actions) : voir bot/README.md
+on:
+  push:
+    branches: [main]
+    paths: ["bot/**", ".github/workflows/bot-deploy.yml", "classes/noms.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: bot-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+      DISCORD_PUBLIC_KEY: ${{ secrets.DISCORD_PUBLIC_KEY }}
+      DISCORD_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      OWNER_ID: ${{ vars.DISCORD_OWNER_ID || secrets.DISCORD_OWNER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Vérifier les secrets
+        id: check
+        run: |
+          missing=""
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DISCORD_APP_ID DISCORD_PUBLIC_KEY DISCORD_TOKEN; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Bot non déployé : secrets manquants :$missing (voir bot/README.md)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tests
+        if: steps.check.outputs.ok == 'true'
+        run: node --no-warnings test/run.mjs
+
+      - name: Base de données D1
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          W="npx -y wrangler@4"
+          id() { $W d1 list --json | jq -r '.[] | select(.name == "edt-bot") | .uuid'; }
+          ID=$(id)
+          if [ -z "$ID" ]; then $W d1 create edt-bot >/dev/null; ID=$(id); fi
+          [ -n "$ID" ] || { echo "Impossible de créer la base D1"; exit 1; }
+          sed -i "s/__D1_ID__/$ID/" wrangler.toml
+          $W d1 execute edt-bot --remote --file schema.sql
+
+      - name: Déployer le Worker
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          npx -y wrangler@4 deploy --var DISCORD_APP_ID:$DISCORD_APP_ID --var OWNER_ID:${OWNER_ID:-none} | tee deploy.log
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          {
+            echo "## ✅ Bot déployé"
+            echo ""
+            echo "- **Interactions Endpoint URL** (à coller une fois dans le Developer Portal Discord) : \`$URL/interactions\`"
+            echo "- **Lien d'invitation** : $URL/invite"
+            echo "- **Page du bot** : $URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Secrets du Worker (jeton Discord, classes)
+        if: steps.check.outputs.ok == 'true'
+        env:
+          ICAL: ${{ secrets.ICAL }}
+          ICAL_ALL: ${{ secrets.ICAL_ALL }}
+          ICAL_1: ${{ secrets.ICAL_1 }}
+          ICAL_2: ${{ secrets.ICAL_2 }}
+          ICAL_3: ${{ secrets.ICAL_3 }}
+          ICAL_4: ${{ secrets.ICAL_4 }}
+          ICAL_5: ${{ secrets.ICAL_5 }}
+          ICAL_6: ${{ secrets.ICAL_6 }}
+          ICAL_7: ${{ secrets.ICAL_7 }}
+          ICAL_8: ${{ secrets.ICAL_8 }}
+          ICAL_9: ${{ secrets.ICAL_9 }}
+          ICAL_10: ${{ secrets.ICAL_10 }}
+          ICAL_11: ${{ secrets.ICAL_11 }}
+          ICAL_12: ${{ secrets.ICAL_12 }}
+          ICAL_13: ${{ secrets.ICAL_13 }}
+          ICAL_14: ${{ secrets.ICAL_14 }}
+          ICAL_15: ${{ secrets.ICAL_15 }}
+          ICAL_16: ${{ secrets.ICAL_16 }}
+          ICAL_17: ${{ secrets.ICAL_17 }}
+          ICAL_18: ${{ secrets.ICAL_18 }}
+          ICAL_19: ${{ secrets.ICAL_19 }}
+          ICAL_20: ${{ secrets.ICAL_20 }}
+        run: |
+          W="npx -y wrangler@4"
+          trim() { printf '%s' "$1" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          # Classes proposées dans /setup : ICAL (GBS2), ICAL_1…ICAL_20 (noms dans classes/noms.json) et ICAL_ALL
+          SEED=""
+          [ -n "$ICAL" ] && SEED+="GBS2 | $(trim "$ICAL")"$'\n'
+          for i in $(seq 1 20); do
+            v=$(printenv "ICAL_$i" || true); [ -z "$v" ] && continue
+            url=$(trim "${v##*|}"); name=""
+            [[ "$v" == *"|"* ]] && name=$(trim "${v%|*}")
+            n=$(jq -r --arg k "ICAL_$i" '.[$k] // empty' ../classes/noms.json 2>/dev/null || true)
+            SEED+="${n:-${name:-Classe $i}} | $url"$'\n'
+          done
+          [ -n "$ICAL_ALL" ] && SEED+="$ICAL_ALL"
+          # Clé de chiffrement des liens iCal : créée une seule fois, jamais remplacée (sinon les liens enregistrés seraient perdus)
+          LIST=$($W secret list --format json) || { echo "Impossible de lire les secrets du Worker"; exit 1; }
+          if echo "$LIST" | jq -e '.[] | select(.name == "ENC_KEY")' >/dev/null; then ENC=""; else ENC=$(openssl rand -base64 32); fi
+          jq -n --arg pk "$DISCORD_PUBLIC_KEY" --arg tok "$DISCORD_TOKEN" --arg seed "$SEED" --arg enc "$ENC" \
+            '{DISCORD_PUBLIC_KEY: $pk, DISCORD_TOKEN: $tok, SEED: $seed} + (if $enc != "" then {ENC_KEY: $enc} else {} end)' > secrets.json
+          $W secret bulk secrets.json
+          rm -f secrets.json
+
+      - name: Commandes slash
+        if: steps.check.outputs.ok == 'true'
+        run: node scripts/register.mjs

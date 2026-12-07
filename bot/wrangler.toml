@@ -1,0 +1,16 @@
+# Bot EDT — Cloudflare Worker (déployé par .github/workflows/bot-deploy.yml)
+name = "edt-bot"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[triggers]
+crons = ["* * * * *"] # chaque minute : rappels, programme du jour, barre de progression
+
+[[d1_databases]]
+binding = "DB"
+database_name = "edt-bot"
+database_id = "__D1_ID__" # rempli automatiquement au déploiement
+
+[observability]
+enabled = true # logs consultables sur dash.cloudflare.com
