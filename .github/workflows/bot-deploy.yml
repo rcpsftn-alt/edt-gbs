@@ -54,6 +54,11 @@ jobs:
           echo "Workers : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts | jq -c '{success, errors}')"
           echo "Sous-domaine : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain | jq -c '{success, errors}')"
           echo "D1 : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database | jq -c '{success, errors}')"
+          printf 'export default{fetch(){return new Response("ok")}}' > diag.js
+          echo "Créer un Worker : $(curl -s -X PUT -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/edt-bot-diag -F 'metadata={"main_module":"diag.js","compatibility_date":"2025-09-01"};type=application/json' -F 'diag.js=@diag.js;type=application/javascript+module' | jq -c '{success, errors}')"
+          echo "Secrets : $(curl -s -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/edt-bot-diag/secrets | jq -c '{success, errors}')"
+          echo "Supprimer : $(curl -s -X DELETE -H "$AUTH" $API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/edt-bot-diag | jq -c '{success, errors}')"
+          echo "Utilisateur : $(curl -s -H "$AUTH" $API/user | jq -c '{success, errors, suspended: .result.suspended}')"
 
       - name: Tests
         if: steps.check.outputs.ok == 'true'
