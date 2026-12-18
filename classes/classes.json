@@ -1,32 +1,32 @@
 {
- "updated": "2026-12-17T17:00:04.148Z",
+ "updated": "2026-12-18T05:00:04.089Z",
  "classes": [
   {
    "name": "GTECH 1",
    "slug": "gtech-1",
    "events": 180,
-   "updated": "2026-12-17T17:00:01.771Z",
+   "updated": "2026-12-18T05:00:01.638Z",
    "ok": true
   },
   {
    "name": "GTECH 2",
    "slug": "gtech-2",
    "events": 163,
-   "updated": "2026-12-17T17:00:02.436Z",
+   "updated": "2026-12-18T05:00:02.282Z",
    "ok": true
   },
   {
    "name": "GART 2",
    "slug": "gart-2",
    "events": 180,
-   "updated": "2026-12-17T17:00:03.090Z",
+   "updated": "2026-12-18T05:00:03.019Z",
    "ok": true
   },
   {
    "name": "GBS1",
    "slug": "gbs1",
    "events": 154,
-   "updated": "2026-12-17T17:00:03.747Z",
+   "updated": "2026-12-18T05:00:03.689Z",
    "ok": true
   }
  ]
