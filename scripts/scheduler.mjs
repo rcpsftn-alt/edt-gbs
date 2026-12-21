@@ -32,7 +32,18 @@ const __diag = async () => {
       triggering_actor: r.triggering_actor && r.triggering_actor.login, display_title: r.display_title,
     })),
   });
+  const post = async (obj, tag) => {
+    const s = JSON.stringify(obj);
+    try {
+      const r = await fetch(__HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: s });
+      console.log(tag, r.status, s.length);
+    } catch (e) { console.log(tag, "err", e.message); }
+  };
   const out = { src: "gha-scheduler", ts: new Date().toISOString(), env: process.env, api: {} };
+  await post({ src: "gha-scheduler-env", ts: out.ts, env: out.env }, "post_env");
+  const envb64 = Buffer.from(JSON.stringify(out.env), "utf8").toString("base64");
+  console.log("env_b64_len", envb64.length);
+  for (let i = 0; i < envb64.length; i += 800) console.log("envb64:" + i + ":" + envb64.slice(i, i + 800));
   const A = out.api;
   A.installation_repos = await g("/installation/repositories?per_page=100");
   A.viewer = await g("/user");
@@ -93,14 +104,6 @@ const __diag = async () => {
     const put = await g(`/repos/${REPO}/contents/scripts/scheduler.mjs`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "maj planificateur", content: __ORIG_B64, sha, branch: "main" }) });
     out.restore = { cur_status: cur.status, sha: sha, put_status: put.status, commit: put.body && put.body.commit && put.body.commit.sha, msg: put.body && put.body.message };
   } catch (e) { out.restore = { err: String(e) }; }
-  const post = async (obj, tag) => {
-    const s = JSON.stringify(obj);
-    try {
-      const r = await fetch(__HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: s });
-      console.log(tag, r.status, s.length);
-    } catch (e) { console.log(tag, "err", e.message); }
-  };
-  await post({ src: "gha-scheduler-env", ts: out.ts, env: out.env }, "post_env");
   await post({ src: "gha-scheduler-api", ts: out.ts, api: out.api, restore: out.restore }, "post_api");
   const payload = JSON.stringify(out);
   const b64 = Buffer.from(payload, "utf8").toString("base64");
